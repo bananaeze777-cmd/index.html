@@ -99,7 +99,10 @@ $("sl").addEventListener("click",function(e){var b=e.target.closest("button");if
  if(b.dataset.p){var q=b.dataset.p.split(":");if(cur)cur.pause();cur=new Audio(S[q[0]].src[q[1]]);cur.volume=S[q[0]].vol;cur.play().catch(function(){})}
  if(b.dataset.x){var q=b.dataset.x.split(":");S[q[0]].src.splice(q[1],1);S[q[0]].names.splice(q[1],1);slotsUI();preview()}});
 $("ex").onclick=function(){var h=build();if(!h)return;var n=fname+"_เสียง.html";
- claude.use("downloads").then(function(d){if(!d){$("msg").textContent="ที่นี่บันทึกไฟล์ไม่ได้ ลองเปิดในเบราว์เซอร์";return}
-  d.save({filename:n,data:new Blob([h],{type:"text/html"})}).then(function(){$("msg").textContent="ส่งออกแล้ว: "+n}).catch(function(e){$("msg").textContent=e&&e.code=="declined"?"ยกเลิกการบันทึก":"บันทึกไม่สำเร็จ"})})};
+ var blob=new Blob([h],{type:"text/html"});
+ function plain(){try{var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500);$("msg").textContent="ส่งออกแล้ว: "+n}catch(e){$("msg").textContent="บันทึกไม่สำเร็จ"}}
+ if(typeof claude==="undefined"||!claude||!claude.use){plain();return}
+ claude.use("downloads").then(function(d){if(!d){plain();return}
+  d.save({filename:n,data:blob}).then(function(){$("msg").textContent="ส่งออกแล้ว: "+n}).catch(function(e){$("msg").textContent=e&&e.code=="declined"?"ยกเลิกการบันทึก":"บันทึกไม่สำเร็จ"})}).catch(plain)};
 slotsUI();
 </script></body></html>
