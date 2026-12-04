@@ -1,410 +1,105 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="utf-8">
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>สตูดิโอปั้นตัวละคร 3D</title>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap" rel="stylesheet">
+<title>สตูดิโอเสียงตัวละคร</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ece6dd;--bg2:#d6c9b8;--panel:#fffaf3;--ink:#2b2118;--mute:#857463;--line:#e4d8c6;--acc:#c4552d;--accInk:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2119;--bg2:#40342a;--panel:#1c1611;--ink:#f4ebdf;--mute:#a8987f;--line:#3a2f25;--acc:#f08a5d;--accInk:#1c1611}}
-:root[data-theme="dark"]{--bg:#2a2119;--bg2:#40342a;--panel:#1c1611;--ink:#f4ebdf;--mute:#a8987f;--line:#3a2f25;--acc:#f08a5d;--accInk:#1c1611}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-html,body{height:100%;margin:0;background:var(--panel);color:var(--ink);font-family:'Prompt',system-ui,sans-serif;overflow:hidden}
-*{box-sizing:border-box}
-.app{display:flex;flex-direction:column;height:100%}
-#stage{flex:1;min-height:0;position:relative;background:radial-gradient(circle at 50% 40%,var(--bg2),var(--bg));touch-action:none}
-#stage canvas{display:block;width:100%;height:100%;touch-action:none}
-#hint{position:absolute;left:10px;top:8px;right:120px;font-size:12px;color:var(--mute);pointer-events:none}
-#rotb{position:absolute;right:8px;top:6px;padding:6px 10px;font-size:12px;background:var(--panel)}
-#lockb{position:absolute;right:8px;top:42px;padding:6px 10px;font-size:12px;background:var(--panel)}
-.panel{background:var(--panel);border-top:1px solid var(--line);padding:0 12px 12px;height:46%;overflow-y:auto}
-.tabs{display:flex;gap:4px;position:sticky;top:0;background:var(--panel);padding:8px 0;z-index:2}
-.tab{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;padding:8px 2px;border-radius:10px}
-.tab[aria-selected="true"]{background:var(--acc);color:var(--accInk);font-weight:600}
-.row{margin-bottom:10px}
-.row>label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;padding:7px 11px;border-radius:10px}
-.chip[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:var(--accInk);font-weight:600}
-.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0}
-.dot[aria-pressed="true"]{box-shadow:0 0 0 3px var(--acc)}
-input[type=range]{width:100%;accent-color:var(--acc);margin:0}
-.chip:focus-visible,.dot:focus-visible,.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.note{font-size:12px;color:var(--mute);margin:0 0 10px}
-[hidden]{display:none!important}
-</style>
-</head>
-<body>
-<div class="app">
-  <div id="stage"><div id="hint"></div><button class="chip" id="rotb" aria-pressed="false">หมุนด้วยนิ้วเดียว</button><button class="chip" id="lockb" aria-pressed="false">🔓 ล็อกหลอดทั้งหมด</button></div>
-  <div class="panel"><div class="tabs" id="tabs"></div><div id="body"></div></div>
-</div>
-<input type="file" id="file" accept="image/*" hidden>
-<input type="file" id="aifile" accept="image/*" hidden>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+:root{--bg:#e9f3fb;--card:#fff;--ink:#14213d;--mute:#5b6b86;--ac:#2f62d9;--mint:#8be6d3;--line:#cfdcee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a2e;--card:#18263f;--ink:#e8f0ff;--mute:#9db0cf;--ac:#7ea6ff;--mint:#3fb9a3;--line:#2b3d5f}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:400 15px/1.5 "Noto Sans Thai",sans-serif;padding:14px;max-width:640px;margin:auto}
+h1{font:700 24px/1.2 Mali,sans-serif;margin:6px 0 2px}p.s{margin:0 0 14px;color:var(--mute)}
+button,label.b{font:600 14px "Noto Sans Thai",sans-serif;border:0;border-radius:12px;padding:10px 14px;background:var(--ac);color:#fff;cursor:pointer;display:inline-block}
+button.g,label.g{background:transparent;color:var(--ac);border:1.5px solid var(--line)}button:disabled{opacity:.4}
+button:focus-visible,label:focus-within{outline:3px solid var(--mint);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.stage{height:300px;border-radius:20px;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/20px 20px,var(--card);overflow:hidden;position:relative;margin:12px 0}
+.stage iframe{width:100%;height:100%;border:0;background:transparent}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px}
+.slot{background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0;border:1.5px solid var(--line)}
+.slot.on{border-color:var(--mint)}
+.hd{display:flex;gap:10px;align-items:center}.hd b{font:700 16px Mali,sans-serif}.hd small{color:var(--mute);display:block;font-size:12.5px}
+.ic{font-size:26px;width:40px;text-align:center}.sp{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.chip{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:10px;padding:3px 4px 3px 10px;font-size:12.5px}
+.chip button{padding:4px 8px;border-radius:8px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}.row input[type=range]{flex:1;accent-color:var(--ac)}
+.row input[type=number]{width:64px;padding:5px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1.5px solid var(--line);margin-top:14px}
+#msg{font-size:13px;color:var(--mute)}
+</style></head><body>
+<h1>สตูดิโอเสียงตัวละคร</h1>
+<p class="s">อัปโหลดไฟล์ตัวละคร (.html) → ใส่เสียงแต่ละท่า → ส่งออกเป็นไฟล์เดิม</p>
+<label class="b">เลือกไฟล์ตัวละคร<input type="file" id="cf" accept=".html,text/html"></label>
+<span id="nm" style="margin-left:8px;color:var(--mute)"></span>
+<div class="stage"><div class="empty" id="em">ยังไม่มีตัวละคร<br>เลือกไฟล์ .html ที่ส่งออกมา แล้วลองกดตัวละครตรงนี้ได้เลย</div><iframe id="fr" hidden></iframe></div>
+<div id="sl"></div>
+<div class="bar"><span id="msg">รวมเสียง 0 ไฟล์</span><button id="ex" disabled>ส่งออกไฟล์</button></div>
 <script>
-const $=id=>document.getElementById(id),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
-const stage=$('stage'),cv=(()=>{const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));stage.prepend(r.domElement);window.R=r;return r.domElement;})();
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,60);let camZ=6.5;
-scene.add(new THREE.HemisphereLight(0xffffff,0x907860,.7));
-const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,3,4);scene.add(dl);
-const dl2=new THREE.DirectionalLight(0xffe0c0,.35);dl2.position.set(-3,-1,2);scene.add(dl2);
-const grid=new THREE.GridHelper(8,16,0x998877,0x998877);grid.position.y=-1.5;grid.material.transparent=true;grid.material.opacity=.3;scene.add(grid);
-const rig=new THREE.Group(),pg=new THREE.Group(),ov=new THREE.Group();rig.add(pg,ov);scene.add(rig);
-const COLS=['#c97b5a','#d9a066','#7aa874','#6d8fd1','#b78ad6','#e8d9c0','#e0607e','#444444'];
-let PC=[.88,.38,.5],pcHex='#e0607e';
-function setPC(x){const c=new THREE.Color(x);PC=[c.r,c.g,c.b];}
-function fillCol(pt,c){const a=pt.m.geometry.attributes.color;for(let i=0;i<pt.N;i++){a.array[i*3]=c[0];a.array[i*3+1]=c[1];a.array[i*3+2]=c[2];}a.needsUpdate=true;}
-function snapU(){undo.push(parts.map(p=>({d:p.d.slice(),c:p.m.geometry.attributes.color.array.slice()})));if(undo.length>20)undo.shift();}
-let parts=[],sel=null,tab=0,tool='pull',sym=true,rotOne=false,placing=false,joints=[],selJ=-1,pose=null,walk=false,undo=[],bR=.35,bS=.5;
-
-// ---------- parts ----------
-function mk(g,name,relief,material){
-  const m=new THREE.Mesh(g,material||new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75}));m.material.vertexColors=true;
-  pg.add(m);const N=g.attributes.position.count,base=g.attributes.position.array.slice(),dir=new Float32Array(N*3);
-  if(!g.attributes.color){const c=new THREE.Color(material?'#ffffff':COLS[parts.length%COLS.length]),ar=new Float32Array(N*3);for(let i=0;i<N;i++){ar[i*3]=c.r;ar[i*3+1]=c.g;ar[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(ar,3));}
-  for(let i=0;i<N;i++){if(relief)dir[i*3+2]=1;else{const x=base[i*3],y=base[i*3+1],z=base[i*3+2],l=Math.hypot(x,y,z)||1;dir[i*3]=x/l;dir[i*3+1]=y/l;dir[i*3+2]=z/l;}}
-  const pt={m,base,dir,d:new Float32Array(N),N,name:name+(parts.length+1),relief};parts.push(pt);sel=pt;return pt;
-}
-function refresh(pt){
-  const g=pt.m.geometry,a=g.attributes.position,b=pt.base,r=pt.dir,d=pt.d;
-  for(let i=0;i<pt.N;i++){const s=d[i];a.array[i*3]=b[i*3]+r[i*3]*s;a.array[i*3+1]=b[i*3+1]+r[i*3+1]*s;a.array[i*3+2]=b[i*3+2]+r[i*3+2]*s;}
-  a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();g.boundingBox=null;
-}
-function addPart(t){
-  let g,n;
-  if(t==='s'){g=new THREE.SphereGeometry(.6,72,54);n='ทรงกลม';}
-  else if(t==='c'){g=new THREE.CylinderGeometry(.35,.35,1.2,56,36);n='ทรงกระบอก';}
-  else{g=new THREE.BoxGeometry(1,1,1,26,26,26);n='กล่อง';}
-  mk(g,n,false);
-}
-function addRelief(img){
-  const S=96,V=S+1,c=document.createElement('canvas');c.width=c.height=V;const x=c.getContext('2d');x.drawImage(img,0,0,V,V);const d=x.getImageData(0,0,V,V).data;
-  const t=document.createElement('canvas'),sc=Math.min(1,640/Math.max(img.width,img.height));t.width=img.width*sc|0;t.height=img.height*sc|0;t.getContext('2d').drawImage(img,0,0,t.width,t.height);
-  const a=img.width/img.height;let W=2.4,H=W/a;if(H>2.4){H=2.4;W=H*a;}
-  const pt=mk(new THREE.PlaneGeometry(W,H,S,S),'รูปนูน',true,new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(t),roughness:.8,side:THREE.DoubleSide}));
-  for(let i=0;i<V*V;i++)pt.d[i]=(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2])/255*.35;
-  refresh(pt);render();
-}
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>addRelief(im);im.src=r.result;};r.readAsDataURL(f);e.target.value='';};
-$('aifile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,768/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k|0);c.height=Math.max(1,im.height*k|0);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.85);aiImg={url:u,mime:'image/jpeg',data:u.split(',')[1]};if(tab===4)render();};im.src=r.result;};r.readAsDataURL(f);};
-function dupPart(){
-  if(!sel)return;const o=sel,g=o.m.geometry.clone(),pt=mk(g,o.name.replace(/\d+$/,''),o.relief,o.m.material.clone());
-  pt.m.position.copy(o.m.position).x+=.4;pt.m.rotation.copy(o.m.rotation);pt.m.scale.copy(o.m.scale);
-}
-function delPart(){
-  if(!sel)return;pg.remove(sel.m);sel.m.geometry.dispose();parts=parts.filter(p=>p!==sel);sel=parts[parts.length-1]||null;
-}
-
-// ---------- sculpt ----------
-function stroke(q){
-  parts.forEach(pt=>{
-    pt.m.updateMatrix();const p=q.clone().applyMatrix4(pt.m.matrix.clone().invert()),sc=(pt.m.scale.x+pt.m.scale.y+pt.m.scale.z)/3,r=bR/sc,r2=r*r,s=bS*.05/sc;
-    const idx=[],ws=[],b=pt.base,dr=pt.dir,d=pt.d;let sum=0,sw=0,near=-1,nd=1e9;
-    for(let i=0;i<pt.N;i++){const k=d[i],dx=b[i*3]+dr[i*3]*k-p.x,dy=b[i*3+1]+dr[i*3+1]*k-p.y,dz=b[i*3+2]+dr[i*3+2]*k-p.z,q2=dx*dx+dy*dy+dz*dz;
-      if(q2>=r2)continue;const t=1-Math.sqrt(q2)/r,w=t*t*(3-2*t);idx.push(i);ws.push(w);sum+=w*k;sw+=w;if(q2<nd){nd=q2;near=i;}}
-    if(!idx.length)return;
-    if(tool==='paint'||tool==='erase'){const ca=pt.m.geometry.attributes.color,tc=tool==='paint'?PC:[1,1,1];for(let j=0;j<idx.length;j++){const i=idx[j],a=Math.min(1,bS*.7*ws[j]);for(let c=0;c<3;c++)ca.array[i*3+c]+=(tc[c]-ca.array[i*3+c])*a;}ca.needsUpdate=true;return;}
-    const mean=sum/sw,tg=d[near];
-    for(let j=0;j<idx.length;j++){const i=idx[j],w=ws[j];
-      if(tool==='pull')d[i]+=s*w;else if(tool==='push')d[i]-=s*w;else if(tool==='smooth')d[i]+=(mean-d[i])*w*.4;else d[i]+=(tg-d[i])*w*.5;
-      if(d[i]>2)d[i]=2;else if(d[i]<-2)d[i]=-2;}
-    refresh(pt);
-  });
-}
-const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-function cast(cx,cy,objs){const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height*2-1));ray.setFromCamera(ndc,cam);return ray.intersectObjects(objs,false)[0];}
-function sculptAt(cx,cy){
-  const h=cast(cx,cy,parts.map(p=>p.m));if(!h)return;const q=rig.worldToLocal(h.point.clone());stroke(q);
-  if(sym){q.x=-q.x;stroke(q);}
-}
-
-// ---------- bones ----------
-function drawOv(){
-  while(ov.children.length){const c=ov.children[0];ov.remove(c);c.geometry.dispose();c.material.dispose();}
-  joints.forEach((j,i)=>{
-    const s=new THREE.Mesh(new THREE.SphereGeometry(i===selJ?.07:.045,12,8),new THREE.MeshBasicMaterial({color:i===selJ?0xffdd33:0x22ccff,depthTest:false}));
-    s.position.set(j.x,j.y,j.z);s.renderOrder=10;ov.add(s);
-    if(j.p>=0){const p=joints[j.p],l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(p.x,p.y,p.z),V3(j.x,j.y,j.z)]),new THREE.LineBasicMaterial({color:0x22ccff,depthTest:false}));l.renderOrder=9;ov.add(l);}
-  });
-  ov.visible=tab===2;
-}
-function autoRig(){
-  const sr=rig.rotation.clone();rig.rotation.set(0,0,0);rig.updateMatrixWorld(true);const b=new THREE.Box3();parts.forEach(p=>{p.m.geometry.boundingBox=null;b.expandByObject(p.m);});rig.rotation.copy(sr);
-  if(b.isEmpty())return;const H=b.max.y-b.min.y,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;
-  const L=[['hips',-1,0,.52],['spine',0,0,.62],['chest',1,0,.72],['neck',2,0,.84],['head',3,0,.9],
-    ['armL',2,.14,.8],['elbowL',5,.18,.62],['handL',6,.2,.46],['armR',2,-.14,.8],['elbowR',8,-.18,.62],['handR',9,-.2,.46],
-    ['thighL',0,.07,.5],['kneeL',11,.07,.27],['footL',12,.07,.05],['thighR',0,-.07,.5],['kneeR',14,-.07,.27],['footR',15,-.07,.05]];
-  joints=L.map(([n,p,x,y])=>({n,p,x:cx+x*H,y:b.min.y+y*H,z:cz}));selJ=0;placing=false;drawOv();
-}
-function bake(){
-  const P=[],Nn=[],C=[],I=[];let off=0;
-  parts.forEach(pt=>{pt.m.updateMatrix();const g=pt.m.geometry,pa=g.attributes.position,na=g.attributes.normal,nm=new THREE.Matrix3().getNormalMatrix(pt.m.matrix),col=pt.m.material.color,ca=g.attributes.color.array,v=V3(0,0,0);
-    for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(pt.m.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();Nn.push(v.x,v.y,v.z);C.push(col.r*ca[i*3],col.g*ca[i*3+1],col.b*ca[i*3+2]);}
-    const ix=g.index.array;for(let i=0;i<ix.length;i++)I.push(ix[i]+off);off+=pa.count;});
-  return{P,Nn,C,I};
-}
-function buildSkin(){
-  const{P,Nn,C,I}=bake(),n=P.length/3,si=new Uint16Array(n*4),sw=new Float32Array(n*4);
-  const segs=joints.map((a,i)=>{const A=V3(a.x,a.y,a.z),ch=joints.filter(j=>j.p===i);let B;
-    if(ch.length){B=V3(0,0,0);ch.forEach(c=>B.add(V3(c.x,c.y,c.z)));B.multiplyScalar(1/ch.length);}
-    else if(a.p>=0){const p=joints[a.p];B=V3(a.x+(a.x-p.x)*.35,a.y+(a.y-p.y)*.35,a.z+(a.z-p.z)*.35);}else B=A.clone();return[A,B];});
-  const v=V3(0,0,0),t=V3(0,0,0),ab=V3(0,0,0);
-  for(let vi=0;vi<n;vi++){v.set(P[vi*3],P[vi*3+1],P[vi*3+2]);
-    const ds=segs.map(([a,b],i)=>{ab.subVectors(b,a);const L=ab.lengthSq(),k=L?Math.max(0,Math.min(1,t.subVectors(v,a).dot(ab)/L)):0;return[t.copy(a).addScaledVector(ab,k).distanceTo(v),i];});
-    ds.sort((x,y)=>x[0]-y[0]);let tot=0;const w=[0,0,0,0];
-    for(let k=0;k<4;k++){if(ds[k]){w[k]=1/Math.pow(ds[k][0]+.03,4);tot+=w[k];si[vi*4+k]=ds[k][1];}}
-    for(let k=0;k<4;k++)sw[vi*4+k]=w[k]/tot;}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
-  g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setIndex(I);
-  const B=joints.map(j=>{const b=new THREE.Bone();b.name=j.n;return b;}),roots=[];
-  joints.forEach((j,i)=>{if(j.p>=0){const p=joints[j.p];B[i].position.set(j.x-p.x,j.y-p.y,j.z-p.z);B[j.p].add(B[i]);}else{B[i].position.set(j.x,j.y,j.z);roots.push(B[i]);}});
-  const mesh=new THREE.SkinnedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75}));mesh.name='Character';
-  roots.forEach(r=>mesh.add(r));mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(B));
-  const map={};B.forEach(b=>map[b.name]=b);return{mesh,B,map};
-}
-function enterPose(){if(pose||!joints.length||!parts.length)return;pose=buildSkin();rig.add(pose.mesh);pg.visible=false;ov.visible=false;}
-function exitPose(){if(!pose)return;rig.remove(pose.mesh);pose.mesh.geometry.dispose();pose=null;pg.visible=true;walk=false;playing=false;}
-function anim(t){
-  const s=Math.sin(t*4),m=pose.map,r=(n,x)=>{if(m[n])m[n].rotation.x=x;};
-  r('thighL',-s*.7);r('thighR',s*.7);r('kneeL',Math.max(0,s)*.9);r('kneeR',Math.max(0,-s)*.9);r('armL',s*.6);r('armR',-s*.6);r('elbowL',-.3);r('elbowR',-.3);
-  if(m.hips)m.hips.rotation.y=s*.12;
-}
-
-// ---------- animation ----------
-let kf=[],dur=2,playT=0,playing=false;
-function applyAt(t){
-  if(!pose||!kf.length)return;let a=kf[0],b=kf[0],f=0;
-  if(t>=kf[kf.length-1].t){a=b=kf[kf.length-1];}
-  else if(t>kf[0].t){for(let i=0;i<kf.length-1;i++)if(t>=kf[i].t&&t<=kf[i+1].t){a=kf[i];b=kf[i+1];f=(t-a.t)/((b.t-a.t)||1);break;}}
-  const qa=new THREE.Quaternion(),qb=new THREE.Quaternion();
-  pose.B.forEach(bn=>{qa.fromArray(a.q[bn.name]||[0,0,0,1]);qb.fromArray(b.q[bn.name]||[0,0,0,1]);bn.quaternion.copy(qa).slerp(qb,f);});
-}
-function snapQ(){const q={};pose.B.forEach(bn=>q[bn.name]=bn.quaternion.toArray());return q;}
-function saveKey(){if(!pose)return;const q=snapQ(),t=Math.min(playT,dur),i=kf.findIndex(k=>Math.abs(k.t-t)<.03);if(i>=0)kf[i]={t:kf[i].t,q};else{kf.push({t,q});kf.sort((x,y)=>x.t-y.t);}render();}
-function delKey(){kf=kf.filter(k=>Math.abs(k.t-playT)>=.03);render();}
-function genWalk(){if(!pose)return;dur=Math.PI/2;kf=[];for(let k=0;k<=8;k++){const t=k/8*dur;pose.B.forEach(bn=>bn.rotation.set(0,0,0));anim(t);kf.push({t,q:snapQ()});}playT=0;walk=false;applyAt(0);render();}
-
-// ---------- export ----------
-function crc(u){const T=crc.t||(crc.t=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0;}));let c=-1;for(let i=0;i<u.length;i++)c=T[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0;}
-function zip(files){
-  const enc=new TextEncoder(),out=[],cd=[];let off=0;
-  files.forEach(f=>{const nm=enc.encode(f.name),c=crc(f.data),h=new DataView(new ArrayBuffer(30));
-    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);
-    out.push(new Uint8Array(h.buffer),nm,f.data);
-    const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint16(14,0x21,true);e.setUint32(16,c,true);e.setUint32(20,f.data.length,true);e.setUint32(24,f.data.length,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
-    cd.push(new Uint8Array(e.buffer),nm);off+=30+nm.length+f.data.length;});
-  let cs=0;cd.forEach(a=>cs+=a.length);const en=new DataView(new ArrayBuffer(22));en.setUint32(0,0x06054b50,true);en.setUint16(8,files.length,true);en.setUint16(10,files.length,true);en.setUint32(12,cs,true);en.setUint32(16,off,true);
-  return new Blob([...out,...cd,new Uint8Array(en.buffer)],{type:'application/zip'});
-}
-const glb=(o,an)=>new Promise((ok,no)=>{try{new THREE.GLTFExporter().parse(o,ok,{binary:true,animations:an||[]});}catch(e){no(e);}});
-function say(t){$('hint').textContent=t;}
-async function doExport(kind){
-  if(!parts.length){say('ยังไม่มีชิ้นส่วนให้ส่งออก');return;}
-  if(!THREE.GLTFExporter){say('โหลดตัวส่งออกไม่สำเร็จ ลองรีโหลดหน้า');return;}
-  let dl=window.claude&&claude.use?await claude.use('downloads'):null;if(!dl)dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();}};
-  try{
-    const files=[];
-    if(kind!=='rig'){const g=new THREE.Group();g.name='Parts';parts.forEach(pt=>{pt.m.updateMatrix();const ge=pt.m.geometry.clone();ge.applyMatrix4(pt.m.matrix);const m=new THREE.Mesh(ge,pt.m.material.clone());m.name=pt.name;g.add(m);});
-      files.push({name:'parts.glb',data:new Uint8Array(await glb(g))});}
-    if(kind!=='parts'){if(!joints.length){say('ยังไม่มีกระดูก ไปแท็บ กระดูก ก่อน');return;}
-      const sk=buildSkin(),g=new THREE.Group();g.name='CharacterRig';g.add(sk.mesh);const an=[];if(kf.length>1){const tr=sk.B.map(bn=>new THREE.QuaternionKeyframeTrack(bn.name+'.quaternion',kf.map(k=>k.t),kf.flatMap(k=>k.q[bn.name]||[0,0,0,1])));an.push(new THREE.AnimationClip('Anim',-1,tr));}
-      files.push({name:'character_rigged.glb',data:new Uint8Array(await glb(g,an))});}
-    await dl.save({filename:kind==='parts'?'character_parts.zip':kind==='rig'?'character_rigged.zip':'character_all.zip',data:zip(files)});say('บันทึกแล้ว แตกไฟล์ zip จะได้ .glb');
-  }catch(e){say(e&&e.code==='declined'?'ยกเลิกการบันทึก':'ส่งออกไม่สำเร็จ: '+((e&&e.message)||e));}
-}
-
-// ---------- UI ----------
-const P=$('body');
-function h(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-function row(l){const r=h('div','row');if(l)r.append(h('label','',l));P.append(r);return r;}
-function chips(l,items,cur,fn){const r=row(l),w=h('div','chips');items.forEach(([k,n])=>{const b=h('button','chip',n);b.setAttribute('aria-pressed',k===cur);b.onclick=()=>fn(k);w.append(b);});r.append(w);}
-function btns(l,list){const r=row(l),w=h('div','chips');list.forEach(([n,f])=>{const b=h('button','chip',n);b.onclick=f;w.append(b);});r.append(w);}
-const locks=new Set();let lockAll=false,tEl=null;
-function slider(l,a,b,st,v,fn,end){
-  const r=row(l),w=h('div'),i=document.createElement('input'),bt=h('button','chip'),k=tab+':'+(tab===0?(sel&&sel.name):tab>=2?selJ:'')+':'+l;
-  w.style.cssText='display:flex;gap:8px;align-items:center';i.style.flex='1';
-  i.type='range';i.min=a;i.max=b;i.step=st;i.value=v;i.oninput=()=>fn(+i.value);if(end)i.onchange=end;
-  const sync=()=>{const L=lockAll||locks.has(k);i.disabled=L;bt.textContent=L?'🔒':'🔓';bt.setAttribute('aria-pressed',L);bt.setAttribute('aria-label',L?'ปลดล็อกหลอด':'ล็อกหลอด');};
-  bt.onclick=()=>{if(lockAll)return;if(locks.has(k))locks.delete(k);else locks.add(k);sync();};
-  sync();w.append(i,bt);r.append(w);return i;
-}
-function note(t){P.append(h('p','note',t));}
-// ---------- AI (Gemini) ----------
-let aiText='',aiKey='',aiModel='gemini-flash-latest',aiBusy=false,aiMsg='',aiSave=false,aiGo=false,aiImg=null,aiClear=true;
-try{aiKey=localStorage.getItem('gk')||'';aiSave=!!aiKey;aiModel=localStorage.getItem('gm')||aiModel;}catch(e){}
-const IN='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit';
-const rd=x=>Math.round(x*100)/100,num=(a,d)=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)?a:d,findP=n=>parts.find(p=>p.name===n);
-const SYS=`You control a 3D character sculpting app. Reply with JSON only: {"say":"one short Thai sentence about what you did","actions":[...]}.
-World: Y is up, the character faces +Z, ground is y=-1.5, a full-height character is about 3 units tall (y from -1.5 to 1.5). +X is the character's left. Rotations are radians [x,y,z]. Primitives before scale: sphere radius 0.6, cylinder radius 0.35 and height 1.2 along Y, box 1x1x1. Overlap parts slightly so they look joined. Max 40 parts.
-Actions:
-{"op":"addPart","type":"sphere|cylinder|box","name":"head","pos":[x,y,z],"rot":[x,y,z],"scale":[x,y,z],"color":"#rrggbb"}
-{"op":"setPart","name":"head","pos":..,"rot":..,"scale":..,"color":..} (only include fields to change)
-{"op":"deletePart","name":"head"}
-{"op":"clearParts"} (only if the user wants to start over)
-{"op":"autoRig"} (humanoid skeleton fitted to the current parts; bones: hips,spine,chest,neck,head,armL,elbowL,handL,armR,elbowR,handR,thighL,kneeL,footL,thighR,kneeR,footR)
-{"op":"clearJoints"}
-{"op":"addJoint","name":"tail1","parent":"hips or null","pos":[x,y,z]}
-{"op":"setJoint","name":"tail1","pos":[x,y,z]}
-{"op":"animation","duration":2,"keys":[{"t":0,"rot":{"armR":[0,0,0]}},{"t":1,"rot":{"armR":[0,0,-2.5]}},{"t":2,"rot":{}}]} (needs existing joints; rotations are relative to rest pose; bones not listed stay at rest; first key at t=0 and last key equals the first for a loop; a positive X rotation swings a downward limb backward)
-Use part and bone names from the current state. Do not use any other op.
-If a reference image is attached, treat it as a rough sketch of the character. Look at the whole figure, split it into simple primitives (head, torso, hips, arms, legs, hair, ears, tail, clothes, accessories...), match the proportions, pose and main colors, and build it with addPart actions (about 10 to 30 parts, named in English). Keep the figure centered at x=0 and standing on the ground. Skip fine detail; this is only a rough base the user will sculpt later.`;
-function aiState(){return{parts:parts.map(p=>({name:p.name,pos:p.m.position.toArray().map(rd),rot:[p.m.rotation.x,p.m.rotation.y,p.m.rotation.z].map(rd),scale:p.m.scale.toArray().map(rd)})),joints:joints.map(j=>({name:j.n,parent:j.p>=0?joints[j.p].n:null,pos:[j.x,j.y,j.z].map(rd)})),keyframes:kf.length};}
-async function askAI(text){
-  const body={systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:(aiImg?[{inline_data:{mime_type:aiImg.mime,data:aiImg.data}}]:[]).concat([{text:'Current state:\n'+JSON.stringify(aiState())+'\n\nUser request: '+text+(aiImg?'\n\nA reference image is attached. '+(aiClear?'Start with clearParts, then rebuild the character from the image.':'Add to the current model; do not clear it.'):'')}])}],generationConfig:{responseMimeType:'application/json'}};
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(aiModel)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':aiKey},body:JSON.stringify(body)});
-  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
-  const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');
-  try{return JSON.parse(t.replace(/```json|```/g,'').trim());}catch(e){throw new Error('AI ตอบกลับไม่ใช่ JSON ลองสั่งใหม่');}
-}
-function setPartProps(pt,a){
-  const p=num(a.pos,null),r=num(a.rot,null),s=num(a.scale,null);
-  if(p)pt.m.position.set(p[0],p[1],p[2]);if(r)pt.m.rotation.set(r[0],r[1],r[2]);if(s)pt.m.scale.set(...s.map(v=>Math.min(6,Math.max(.05,v))));
-  if(typeof a.color==='string'&&/^#[0-9a-f]{6}$/i.test(a.color)){const k=new THREE.Color(a.color);fillCol(pt,[k.r,k.g,k.b]);}
-}
-function aiAnim(a){
-  if(!joints.length)return false;exitPose();enterPose();if(!pose)return false;
-  const keys=(a.keys||[]).filter(k=>Number.isFinite(k.t)).sort((x,y)=>x.t-y.t).slice(0,40);if(keys.length<2){exitPose();return false;}
-  kf=[];keys.forEach(k=>{pose.B.forEach(b=>{const r=k.rot&&k.rot[b.name];if(Array.isArray(r)&&r.length===3&&r.every(Number.isFinite))b.rotation.set(r[0],r[1],r[2]);else b.rotation.set(0,0,0);});kf.push({t:Math.max(0,k.t),q:snapQ()});});
-  dur=Math.min(8,Math.max(.5,Number(a.duration)||0,kf[kf.length-1].t));playT=0;exitPose();aiGo=true;return true;
-}
-function applyActions(list){
-  let n=0;
-  for(const a of list.slice(0,80)){
-    try{
-      if(a.op==='addPart'){if(parts.length>=40)continue;addPart(a.type==='cylinder'?'c':a.type==='box'?'b':'s');const pt=sel;pt.name=String(a.name||pt.name).slice(0,30);setPartProps(pt,a);n++;}
-      else if(a.op==='setPart'){const pt=findP(a.name);if(pt){setPartProps(pt,a);n++;}}
-      else if(a.op==='deletePart'){const pt=findP(a.name);if(pt){sel=pt;delPart();n++;}}
-      else if(a.op==='clearParts'){while(parts.length){sel=parts[0];delPart();}n++;}
-      else if(a.op==='autoRig'){autoRig();n++;}
-      else if(a.op==='clearJoints'){joints=[];selJ=-1;n++;}
-      else if(a.op==='addJoint'){const pp=a.parent?joints.findIndex(j=>j.n===a.parent):-1,p=num(a.pos,[0,0,0]);joints.push({n:String(a.name||'bone'+(joints.length+1)).slice(0,30),p:pp,x:p[0],y:p[1],z:p[2]});selJ=joints.length-1;n++;}
-      else if(a.op==='setJoint'){const j=joints.find(q=>q.n===a.name),p=num(a.pos,null);if(j&&p){j.x=p[0];j.y=p[1];j.z=p[2];n++;}}
-      else if(a.op==='animation'){if(aiAnim(a))n++;}
-    }catch(e){}
-  }
-  drawOv();return n;
-}
-async function runAI(){
-  if(aiBusy)return;
-  if(!aiKey){aiMsg='ใส่คีย์ Gemini API ก่อน';render();return;}
-  if(!aiText.trim()&&!aiImg){aiMsg='พิมพ์สิ่งที่อยากให้ AI ทำ หรือแนบรูปก่อน';render();return;}
-  try{if(aiSave)localStorage.setItem('gk',aiKey);else localStorage.removeItem('gk');localStorage.setItem('gm',aiModel);}catch(e){}
-  aiBusy=true;aiMsg='';render();
-  try{
-    const res=await askAI(aiText.trim()||'สร้างโมเดลคร่าวๆ ตามรูปที่แนบ'),n=applyActions(Array.isArray(res.actions)?res.actions:[]);
-    aiMsg=(res.say||'เสร็จแล้ว')+' (ทำ '+n+' คำสั่ง)';
-  }catch(e){aiMsg=(e instanceof TypeError)?'เชื่อมต่อ Gemini ไม่ได้ ถ้าเปิดใน claude.ai จะถูกบล็อก ให้ใช้ไฟล์ index.html ที่เปิดนอก claude.ai':'AI ผิดพลาด: '+(e.message||e);}
-  aiBusy=false;
-  if(aiGo){aiGo=false;setTab(3);playT=0;applyAt(0);playing=kf.length>1;render();say(aiMsg);}
-  else if(tab===4)render();
-}
-function renderAI(){
-  say('สั่ง AI เป็นภาษาไทย หรือแนบรูปให้สร้างโมเดลตามรูป · ต้องใช้คีย์ Gemini API ของคุณเอง');
-  const r1=row('Gemini API key'),ki=document.createElement('input');ki.type='password';ki.value=aiKey;ki.autocomplete='off';ki.placeholder='วางคีย์ที่นี่';ki.style.cssText=IN;ki.oninput=()=>{aiKey=ki.value.trim();};r1.append(ki);
-  const r2=row('ชื่อโมเดล'),mi=document.createElement('input');mi.type='text';mi.value=aiModel;mi.style.cssText=IN;mi.oninput=()=>{aiModel=mi.value.trim()||'gemini-flash-latest';};r2.append(mi);
-  chips('',[[1,aiSave?'จำคีย์ในเครื่องนี้: เปิด':'จำคีย์ในเครื่องนี้: ปิด']],-1,()=>{aiSave=!aiSave;render();});
-  const rt=row('บอก AI ว่าอยากได้อะไร'),ta=document.createElement('textarea');ta.rows=3;ta.value=aiText;ta.placeholder='เช่น ทำเอลฟ์ตัวผอม หูแหลม ผมสีฟ้า แล้วใส่กระดูกให้';ta.style.cssText=IN+';resize:vertical';ta.oninput=()=>{aiText=ta.value;};rt.append(ta);
-  const ri=row('รูปตัวอย่าง (ภาพร่างคร่าวๆ ก็ได้)');
-  if(aiImg){const im=document.createElement('img');im.src=aiImg.url;im.alt='รูปตัวอย่าง';im.style.cssText='max-width:100%;max-height:120px;border-radius:8px;border:1px solid var(--line);display:block;margin-bottom:6px';ri.append(im);}
-  btns('',[[aiImg?'เปลี่ยนรูป':'แนบรูปตัวอย่าง',()=>$('aifile').click()]].concat(aiImg?[['เอารูปออก',()=>{aiImg=null;render();}]]:[]));
-  if(aiImg)chips('',[[1,aiClear?'ล้างชิ้นเดิมก่อนสร้าง: เปิด':'ล้างชิ้นเดิมก่อนสร้าง: ปิด']],-1,()=>{aiClear=!aiClear;render();});
-  chips('ตัวอย่าง',[['สร้างหุ่นมนุษย์ตัวเล็กหัวโต ใส่กระดูกให้ด้วย','หุ่นหัวโต'],['สร้างสัตว์สี่ขามีหาง','สัตว์สี่ขา'],['ทำแอนิเมชันโบกมือขวา 2 วินาที','โบกมือ'],['ทำแอนิเมชันเดินวนซ้ำ 1.2 วินาที','เดิน'],['ทาสีผมเป็นสีฟ้า และทำหัวใหญ่ขึ้น 20%','แก้ทีละอย่าง']],-1,t=>{aiText=t;render();});
-  btns('',[[aiBusy?'กำลังคิด…':'ส่งให้ AI',runAI]]);
-  if(aiMsg)note(aiMsg);
-  note('คีย์ส่งตรงไปที่ Google เท่านั้น · ใช้ได้เมื่อเปิดไฟล์ index.html นอก claude.ai · อย่าแชร์ไฟล์หรือภาพหน้าจอที่มีคีย์ · AI อาจวางผิดที่ได้ แก้เองหรือสั่งใหม่ได้');
-}
-const TABS=['ชิ้นส่วน','ปั้น','กระดูก','ท่าทาง','AI','ส่งออก'];
-function setTab(i){if(tab===3&&i!==3)exitPose();tab=i;placing=false;if(i===3)enterPose();render();}
-function jointChips(){chips('เลือกข้อต่อ',joints.map((j,i)=>[i,j.n]),selJ,i=>{selJ=i;drawOv();render();});}
-function render(){
-  const t=$('tabs');t.innerHTML='';TABS.forEach((n,i)=>{const b=h('button','tab',n);b.setAttribute('role','tab');b.setAttribute('aria-selected',i===tab);b.onclick=()=>setTab(i);t.append(b);});
-  P.innerHTML='';
-  if(tab===0){
-    say('แตะชิ้นส่วนเพื่อเลือก · ลากนิ้วเพื่อย้าย · สองนิ้วหมุนและซูม');
-    btns('เพิ่มชิ้นส่วน',[['ทรงกลม',()=>{addPart('s');render();}],['กระบอก',()=>{addPart('c');render();}],['กล่อง',()=>{addPart('b');render();}],['รูปนูน',()=>$('file').click()]]);
-    chips('ชิ้นส่วนทั้งหมด',parts.map((p,i)=>[p,p.name]),sel,p=>{sel=p;render();});
-    if(sel){
-      btns('',[['ทำซ้ำ',()=>{dupPart();render();}],['ลบ',()=>{delPart();render();}]]);
-      const m=sel.m;
-      ['x','y','z'].forEach(a=>slider('ตำแหน่ง '+a.toUpperCase(),-3,3,.01,m.position[a],v=>m.position[a]=v));
-      ['x','y','z'].forEach(a=>slider('หมุน '+a.toUpperCase(),-3.14,3.14,.01,m.rotation[a],v=>m.rotation[a]=v));
-      ['x','y','z'].forEach(a=>slider('ขนาด '+a.toUpperCase(),.1,3,.01,m.scale[a],v=>m.scale[a]=v));
-      {const r=row('เทสีทั้งชิ้น'),w=h('div','chips');COLS.forEach(c=>{const b=h('button','dot');b.style.background=c;b.setAttribute('aria-label','เทสี '+c);b.onclick=()=>{snapU();const k=new THREE.Color(c);fillCol(sel,[k.r,k.g,k.b]);};w.append(b);});r.append(w);}
-    }
-  }else if(tab===1){
-    say('ลากนิ้วบนชิ้นงานเพื่อปั้น · สองนิ้วหมุนและซูม');
-    chips('เครื่องมือ',[['pull','ดึงนูน'],['push','กดลึก'],['smooth','ปาดเรียบ'],['flat','ทำให้แบน'],['paint','ทาสี'],['erase','ลบสี']],tool,k=>{tool=k;render();});
-    if(tool==='paint'){const r=row('สีแปรง'),w=h('div','chips');COLS.concat(['#ffffff','#111111','#ff0000','#ffd400']).forEach(c=>{const b=h('button','dot');b.style.background=c;b.setAttribute('aria-label','สี '+c);b.setAttribute('aria-pressed',pcHex===c);b.onclick=()=>{pcHex=c;setPC(c);render();};w.append(b);});const ci=document.createElement('input');ci.type='color';ci.value=pcHex.length===7?pcHex:'#e0607e';ci.setAttribute('aria-label','เลือกสีเอง');ci.oninput=()=>{pcHex=ci.value;setPC(pcHex);};ci.style.cssText='width:38px;height:32px;border:0;background:none;padding:0';w.append(ci);r.append(w);btns('',[['เทสีทั้งชิ้น',()=>{if(!sel)return;snapU();fillCol(sel,PC);}],['ล้างสีชิ้นนี้เป็นขาว',()=>{if(!sel)return;snapU();fillCol(sel,[1,1,1]);}]]);}
-    slider('ขนาดหัวปั้น',.08,.9,.01,bR,v=>bR=v);slider('ความแรง',.05,1,.01,bS,v=>bS=v);
-    btns('',[[sym?'สมมาตรซ้ายขวา: เปิด':'สมมาตรซ้ายขวา: ปิด',()=>{sym=!sym;render();}],['ย้อนกลับ',()=>{const s=undo.pop();if(s&&s.length===parts.length){parts.forEach((p,i)=>{p.d.set(s[i].d);const ca=p.m.geometry.attributes.color;ca.array.set(s[i].c);ca.needsUpdate=true;refresh(p);});}}]]);
-    note('สมมาตรสะท้อนรอบแกนกลาง (X=0) ของฉาก');
-  }else if(tab===2){
-    say(placing?'แตะบนชิ้นงานเพื่อวางข้อต่อ':'ข้อต่อสีฟ้า · ข้อที่เลือกเป็นสีเหลือง');
-    btns('สร้างกระดูก',[['ใส่โครงมนุษย์อัตโนมัติ',()=>{autoRig();render();}],[placing?'กำลังวางข้อต่อ…':'เพิ่มข้อต่อ',()=>{placing=!placing;render();}],['ลบข้อต่อ',()=>{if(selJ<0)return;const d=selJ;joints=joints.filter((_,i)=>i!==d).map(j=>({...j,p:j.p===d?joints[d].p:j.p>d?j.p-1:j.p}));selJ=joints.length-1;drawOv();render();}],['วางข้อต่อกลางฉาก',()=>{joints.push({n:'bone'+(joints.length+1),p:selJ,x:0,y:0,z:0});selJ=joints.length-1;drawOv();render();}],['ล้างทั้งหมด',()=>{joints=[];selJ=-1;drawOv();render();}]]);
-    if(joints.length){jointChips();if(selJ>=0){const j=joints[selJ];['x','y','z'].forEach(a=>slider('ตำแหน่ง '+a.toUpperCase(),-3,3,.01,j[a],v=>{j[a]=v;drawOv();}));const desc=i=>{let k=joints[i].p;while(k>=0){if(k===selJ)return true;k=joints[k].p;}return false;};
- chips('ต่อกับ (ข้อพ่อ)',[[-1,'ไม่มี']].concat(joints.map((q,i)=>[i,q.n]).filter(([i])=>i!==selJ&&!desc(i))),j.p,i=>{j.p=i;drawOv();render();});
- const rr=row('ชื่อข้อต่อ'),ni=document.createElement('input');ni.type='text';ni.value=j.n;ni.style.cssText='width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit';ni.onchange=()=>{j.n=ni.value.trim()||j.n;render();};rr.append(ni);
- note('ลากข้อต่อสีเหลืองด้วยนิ้วเพื่อย้าย · ข้อต่อใหม่จะเป็นลูกของข้อที่เลือก');}}
-    else note('ยังไม่มีข้อต่อ กดใส่โครงมนุษย์ แล้วขยับตำแหน่งให้พอดีตัว');
-  }else if(tab===3){
-    if(!pose){note('ต้องมีกระดูกก่อน ไปแท็บ กระดูก แล้วกดใส่โครงมนุษย์');}
-    else{say('ทดลองขยับ · น้ำหนักผิวคำนวณจากระยะใกล้ข้อต่อ');
-      btns('ท่าสำเร็จรูป',[[walk?'หยุดเดิน':'ลองเดิน (สด)',()=>{walk=!walk;playing=false;render();}],['สร้างท่าเดินเป็นคีย์เฟรม',genWalk],['รีเซ็ตท่า',()=>{walk=false;playing=false;pose.B.forEach(b=>b.rotation.set(0,0,0));render();}]]);
-      jointChips();if(selJ>=0&&pose.B[selJ]){const b=pose.B[selJ];['x','y','z'].forEach(a=>slider('หมุน '+a.toUpperCase(),-1.8,1.8,.01,b.rotation[a],v=>{b.rotation[a]=v;}));}
-      row('แอนิเมชัน (คีย์เฟรม '+kf.length+')');
-      slider('ความยาว (วินาที)',.5,8,.1,dur,v=>{dur=v;},()=>render());
-      tEl=slider('เวลา',0,dur,.01,Math.min(playT,dur),v=>{playT=v;playing=false;applyAt(v);},()=>render());
-      btns('',[[playing?'หยุด':'เล่น',()=>{if(kf.length<2){say('ต้องมีอย่างน้อย 2 คีย์เฟรม');return;}walk=false;playing=!playing;render();}],['บันทึกคีย์ที่เวลานี้',saveKey],['ลบคีย์ที่เวลานี้',delKey],['ล้างแอนิเมชัน',()=>{kf=[];playing=false;render();}]]);
-      chips('คีย์เฟรม',kf.map((k,i)=>[i,k.t.toFixed(2)+'s']),-1,i=>{playT=kf[i].t;playing=false;applyAt(playT);render();});
-      note('วิธีทำท่า: เลือกข้อต่อแล้วหมุน → เลื่อนเวลา → กดบันทึกคีย์ ทำซ้ำหลายท่า แล้วกดเล่น ตัวส่งออกจะแนบแอนิเมชันไปในไฟล์ด้วย');}
-  }else{
-    if(tab===4){renderAI();return;}say('ส่งออกเป็นไฟล์ .glb ในไฟล์ zip ใช้ได้กับ Unity, Unreal, Godot, Blender');
-    btns('ส่งออก',[['ชิ้นส่วนแยก (ไม่มีกระดูก)',()=>doExport('parts')],['ตัวรวมพร้อมกระดูก',()=>doExport('rig')],['ทั้งสองแบบ',()=>doExport('all')]]);
-    note('ชิ้นส่วนแยก: แต่ละชิ้นเป็นโมเดลของตัวเอง ใส่กระดูกเองในโปรแกรมอื่นได้ · ตัวรวม: ผสานทุกชิ้นเป็นเมชเดียวพร้อมโครงกระดูกและน้ำหนักผิว');
-  }
-}
-$('rotb').onclick=()=>{rotOne=!rotOne;$('rotb').setAttribute('aria-pressed',rotOne);};
-$('lockb').onclick=()=>{lockAll=!lockAll;$('lockb').setAttribute('aria-pressed',lockAll);$('lockb').textContent=(lockAll?'🔒':'🔓')+' ล็อกหลอดทั้งหมด';render();};
-
-// ---------- input ----------
-const ptrs=new Map();let pd=0,cen=null,multi=false,moved=false,dragJ=false;
-const two=()=>{const[a,b]=[...ptrs.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};};
-cv.addEventListener('pointerdown',e=>{
-  cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,mv:0});
-  dragJ=false;if(ptrs.size===1&&tab===2&&selJ>=0&&!rotOne){const j=joints[selJ],v=V3(j.x,j.y,j.z).applyMatrix4(rig.matrixWorld).project(cam),r=cv.getBoundingClientRect();dragJ=Math.hypot((v.x+1)/2*r.width+r.left-e.clientX,(1-v.y)/2*r.height+r.top-e.clientY)<44;}
-  if(ptrs.size===2){multi=true;dragJ=false;const t=two();pd=t.d;cen=t;}
-  else if(ptrs.size===1&&tab===1&&!rotOne&&parts.length){snapU();sculptAt(e.clientX,e.clientY);}
-});
-cv.addEventListener('pointermove',e=>{
-  const p=ptrs.get(e.pointerId);if(!p)return;const ox=p.x,oy=p.y;p.x=e.clientX;p.y=e.clientY;p.mv+=Math.hypot(p.x-ox,p.y-oy);
-  if(ptrs.size===1){
-    if(dragJ){const k=2*camZ*Math.tan(cam.fov*Math.PI/360)/cv.clientHeight,v=V3((p.x-ox)*k,-(p.y-oy)*k,0).applyQuaternion(rig.quaternion.clone().invert()),j=joints[selJ];j.x+=v.x;j.y+=v.y;j.z+=v.z;drawOv();moved=true;}
-    else if(rotOne||tab>=2){rig.rotation.y+=(p.x-ox)*.01;rig.rotation.x+=(p.y-oy)*.01;}
-    else if(tab===1)sculptAt(p.x,p.y);
-    else if(tab===0&&sel&&p.mv>8){const k=2*camZ*Math.tan(cam.fov*Math.PI/360)/cv.clientHeight,v=V3((p.x-ox)*k,-(p.y-oy)*k,0).applyQuaternion(rig.quaternion.clone().invert());sel.m.position.add(v);moved=true;}
-  }else if(ptrs.size===2){const t=two();rig.rotation.y+=(t.x-cen.x)*.01;rig.rotation.x+=(t.y-cen.y)*.01;camZ=Math.min(14,Math.max(2.5,camZ-(t.d-pd)*.02));pd=t.d;cen=t;}
-});
-function tap(cx,cy){
-  if(tab===0){const h2=cast(cx,cy,parts.map(p=>p.m));if(h2){sel=parts.find(p=>p.m===h2.object);render();}}
-  else if(tab===2){
-    if(placing){const h2=cast(cx,cy,parts.map(p=>p.m));if(h2){const q=rig.worldToLocal(h2.point.clone().addScaledVector(ray.ray.direction,.2));joints.push({n:'bone'+(joints.length+1),p:selJ,x:q.x,y:q.y,z:q.z});selJ=joints.length-1;placing=false;drawOv();render();}}
-    else{let best=-1,bd=34;const r=cv.getBoundingClientRect();joints.forEach((j,i)=>{const v=V3(j.x,j.y,j.z).applyMatrix4(rig.matrixWorld).project(cam),sx=(v.x+1)/2*r.width+r.left,sy=(1-v.y)/2*r.height+r.top,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=i;}});if(best>=0){selJ=best;drawOv();render();}}
-  }
-}
-['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{
-  const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);
-  if(p&&n==='pointerup'&&p.mv<8&&!multi&&!rotOne)tap(e.clientX,e.clientY);
-  if(!ptrs.size){multi=false;if(moved){moved=false;render();}}
-}));
-cv.addEventListener('wheel',e=>{e.preventDefault();camZ=Math.min(14,Math.max(2.5,camZ+e.deltaY*.005));},{passive:false});
-function resize(){const w=stage.clientWidth,hh=stage.clientHeight;if(!w||!hh)return;R.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix();}
-new ResizeObserver(resize).observe(stage);
-const clock=new THREE.Clock();
-(function loop(){requestAnimationFrame(loop);cam.position.set(0,0,camZ);cam.lookAt(0,0,0);const dt=clock.getDelta();if(pose&&walk)anim(clock.elapsedTime);if(pose&&playing&&kf.length>1){playT=(playT+dt)%dur;applyAt(playT);if(tEl)tEl.value=playT;}R.render(scene,cam);})();
-addPart('s');render();resize();
-</script>
-</body>
-</html>
+var SLOTS=[
+["tap","👆","จิ้ม","แตะเบา ๆ ที่ตัวละคร"],
+["shake","🌀","เขย่า","จับแล้วสะบัดซ้ายขวาเร็ว ๆ"],
+["hold","✊","จับค้าง","กดค้างไว้นิ่ง ๆ เกิน 0.7 วินาที"],
+["head","😊","จับหัว","แตะ/กดที่ส่วนหัว ผม หน้า"],
+["belly","🫃","จับท้อง","แตะ/กดที่ส่วนตัว ลำตัว"],
+["drag","🤏","ดึง / ลาก","ลากตัวละครไปมา"],
+["idle","🧍","ยืนนิ่ง ๆ","ไม่มีใครแตะสักพัก"],
+["walk","🚶","เดินเล่น","เสียงก้าวเท้าตอนตัวละครเดิน"]];
+var DEF={idle:{gap:8},walk:{gap:0.5}};
+var raw="",CFG=null,fname="character",S={},t0=0,cur=null;
+var $=function(i){return document.getElementById(i)};
+function blobToURI(f){return new Promise(function(r){var x=new FileReader();x.onload=function(){r(x.result)};x.readAsDataURL(f)})}
+function slotsUI(){var h="";SLOTS.forEach(function(s){var k=s[0],d=S[k]||(S[k]={vol:1,src:[],names:[]});
+ if(DEF[k]&&d.gap==null)d.gap=DEF[k].gap;
+ h+='<div class="slot'+(d.src.length?' on':'')+'"><div class="hd"><div class="ic">'+s[1]+'</div><div class="sp"><b>'+s[2]+'</b><small>'+s[3]+'</small></div>'+
+ '<label class="b g">+ เสียง<input type="file" accept="audio/*" multiple data-k="'+k+'"></label></div>'+
+ '<div class="chips">'+d.src.map(function(_,i){return '<span class="chip">'+esc(d.names[i]||'เสียง '+(i+1))+' <button class="g" data-p="'+k+':'+i+'">▶</button><button class="g" data-x="'+k+':'+i+'">✕</button></span>'}).join("")+'</div>'+
+ (d.src.length>1?'<div class="row">สุ่มเล่นทีละอัน ('+d.src.length+' เสียง)</div>':'')+
+ '<div class="row">ความดัง<input type="range" min="0" max="1" step=".05" value="'+d.vol+'" data-v="'+k+'">'+
+ (DEF[k]?(k=="idle"?'ทุก':'ทุก')+'<input type="number" min="'+(k=="walk"?.2:2)+'" step="'+(k=="walk"?.1:1)+'" value="'+d.gap+'" data-g="'+k+'">วิ':'')+'</div></div>'});
+ $("sl").innerHTML=h;count()}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function count(){var n=0;for(var k in S)n+=S[k].src.length;$("msg").textContent="รวมเสียง "+n+" ไฟล์";$("ex").disabled=!CFG}
+var SND='/*SND*/var SN=cfg.sounds||{},AU={},TL={},lastAct=performance.now(),wI=0,hT=0,rv=[],dn=0,x0=0,y0=0,t0=0,mv=0,lx=0,ld=0,reg=null,HC=[],walking=0;'+
+'function play(k,keep){var a=SN[k];if(!a||!a.src||!a.src.length)return;var o=new Audio(a.src[Math.floor(Math.random()*a.src.length)]);o.volume=a.vol==null?1:a.vol;AU[k]=o;try{o.play().catch(function(){})}catch(_){}}'+
+'function stopS(k){try{if(AU[k]){AU[k].pause();AU[k]=null}}catch(_){}}'+
+'function gate(k,ms){var n=performance.now();if(TL[k]&&n-TL[k]<ms)return 0;TL[k]=n;return 1}'+
+'function hit(x,y){for(var i=parts.length-1;i>=0;i--){var p=parts[i],e=els[i];if(!e)continue;var u=(x-p.ox*fit)/(fit*p.s),v=(y-p.oy*fit)/(fit*p.s);if(u<0||v<0||u>=p.w||v>=p.h)continue;var c=HC[i];if(!c){c=HC[i]=document.createElement("canvas");c.width=p.w/4|0;c.height=p.h/4|0;try{c.getContext("2d",{willReadFrequently:true}).drawImage(e,0,0,c.width,c.height)}catch(_){}}try{if(c.getContext("2d").getImageData(u/4|0,v/4|0,1,1).data[3]>40)return p}catch(_){}}return null}'+
+'function walk(on){clearInterval(wI);walking=!!on;if(on){var s=SN.walk,ms=((s&&s.gap)||.5)*1000;play("walk");wI=setInterval(function(){play("walk")},ms)}}'+
+'stage.addEventListener("pointerdown",function(e){if(opt.on&&!opt.on())return;var r=stage.getBoundingClientRect(),p=hit(e.clientX-r.left-g.x,e.clientY-r.top-g.y),n=p&&p.name||"";dn=1;x0=lx=e.clientX;y0=e.clientY;t0=performance.now();mv=0;ld=0;rv=[];lastAct=t0;'+
+'reg=/หัว|ผม|ตา|หน้า|head|hair|face/i.test(n)?"head":/ตัว|ท้อง|ลำตัว|body|belly/i.test(n)?"belly":null;if(reg)play(reg);'+
+'clearTimeout(hT);hT=setTimeout(function(){if(dn&&mv<10)play("hold")},700)});'+
+'stage.addEventListener("pointermove",function(e){if(!dn)return;var n=performance.now(),dx=e.clientX-lx;lastAct=n;mv+=Math.abs(dx)+Math.abs(e.clientY-y0);y0=e.clientY;'+
+'if(Math.abs(dx)>6){var s=dx>0?1:-1;if(ld&&s!==ld){rv=rv.filter(function(t){return n-t<800});rv.push(n);if(rv.length>=4&&gate("shake",1200)){stopS("drag");play("shake");rv=[];TL.drag=n+600}}ld=s;lx=e.clientX}'+
+'if(mv>14&&gate("drag",900))play("drag")});'+
+'function up(tap){if(!dn)return;dn=0;clearTimeout(hT);stopS("hold");stopS("drag");lastAct=performance.now();if(tap&&mv<8&&performance.now()-t0<450&&!reg)play("tap")}'+
+'stage.addEventListener("pointerup",function(){up(1)});stage.addEventListener("pointercancel",function(){up(0)});'+
+'setInterval(function(){var s=SN.idle;if(!s||!s.src||!s.src.length||dn||walking)return;var n=performance.now();if(n-lastAct>(s.gap||8)*1000){lastAct=n;play("idle")}},1000);'+
+'window.addEventListener("message",function(e){var d=e.data;if(d&&d.type==="char-sound"){if(d.slot==="walk")walk(d.on!==false);else play(d.slot)}});/*ENDSND*/';
+function build(){var c=JSON.parse(JSON.stringify(CFG)),sn={};
+ for(var k in S)if(S[k].src.length)sn[k]={vol:S[k].vol,src:S[k].src,gap:S[k].gap};
+ if(Object.keys(sn).length)c.sounds=sn;else delete c.sounds;
+ var i=raw.indexOf("var CFG="),j=raw.indexOf(";(function createRig");if(i<0||j<0)return null;
+ var rt=raw.slice(j),a=rt.indexOf("/*SND*/"),b=rt.indexOf("/*ENDSND*/");
+ if(a>=0&&b>a)rt=rt.slice(0,a)+rt.slice(b+9);
+ var m=rt.indexOf("return{");if(m<0)return null;
+ rt=rt.slice(0,m)+SND+"return{play:play,walk:walk,"+rt.slice(m+7);
+ return raw.slice(0,i)+"var CFG="+JSON.stringify(c).replace(/</g,"\\u003c")+rt}
+function preview(){clearTimeout(t0);t0=setTimeout(function(){if(!CFG)return;var h=build();if(!h){$("msg").textContent="อ่านโครงไฟล์นี้ไม่ได้";return}$("fr").hidden=false;$("em").hidden=true;$("fr").srcdoc=h},350)}
+$("cf").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){raw=r.result;
+ var i=raw.indexOf("var CFG="),j=raw.indexOf(";(function createRig");
+ if(i<0||j<0){CFG=null;$("nm").textContent="ไม่ใช่ไฟล์ตัวละครรูปแบบนี้";return}
+ try{CFG=JSON.parse(raw.slice(i+8,j))}catch(_){CFG=null;$("nm").textContent="อ่านข้อมูลตัวละครไม่ได้";return}
+ fname=f.name.replace(/\.html?$/i,"");$("nm").textContent=f.name+" ("+CFG.parts.length+" ชิ้นส่วน)";
+ S={};var o=CFG.sounds||{};for(var k in o)S[k]={vol:o[k].vol==null?1:o[k].vol,src:o[k].src||[],names:(o[k].src||[]).map(function(_,n){return"เสียงเดิม "+(n+1)}),gap:o[k].gap};
+ slotsUI();preview()};r.readAsText(f)};
+$("sl").addEventListener("change",function(e){var t=e.target;if(t.dataset.k){var k=t.dataset.k,fs=[].slice.call(t.files);
+  Promise.all(fs.map(blobToURI)).then(function(u){u.forEach(function(x,n){S[k].src.push(x);S[k].names.push(fs[n].name)});slotsUI();preview()})}
+ else if(t.dataset.v){S[t.dataset.v].vol=+t.value;preview()}
+ else if(t.dataset.g){S[t.dataset.g].gap=+t.value;preview()}});
+$("sl").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.p){var q=b.dataset.p.split(":");if(cur)cur.pause();cur=new Audio(S[q[0]].src[q[1]]);cur.volume=S[q[0]].vol;cur.play().catch(function(){})}
+ if(b.dataset.x){var q=b.dataset.x.split(":");S[q[0]].src.splice(q[1],1);S[q[0]].names.splice(q[1],1);slotsUI();preview()}});
+$("ex").onclick=function(){var h=build();if(!h)return;var n=fname+"_เสียง.html";
+ claude.use("downloads").then(function(d){if(!d){$("msg").textContent="ที่นี่บันทึกไฟล์ไม่ได้ ลองเปิดในเบราว์เซอร์";return}
+  d.save({filename:n,data:new Blob([h],{type:"text/html"})}).then(function(){$("msg").textContent="ส่งออกแล้ว: "+n}).catch(function(e){$("msg").textContent=e&&e.code=="declined"?"ยกเลิกการบันทึก":"บันทึกไม่สำเร็จ"})})};
+slotsUI();
+</script></body></html>
